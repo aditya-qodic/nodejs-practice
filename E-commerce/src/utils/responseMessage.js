@@ -5,6 +5,11 @@ const responseMessage = {
             message: "Something went wrong.",
             type: "DEFAULT"
         },
+        FORBIDDEN: {
+            statusCode: 403,
+            type: "FORBIDDEN",
+            message: "You are not authorized to access this resource."
+        },
         USER_EMAIL_EXIST: {
             statusCode: 409,
             message: "User Email already exists.",
@@ -34,6 +39,16 @@ const responseMessage = {
             statusCode: 401,
             message: "Invalid or expired refresh token.",
             type: "INVALID_REFRESH_TOKEN"
+        },
+        USER_NOT_FOUND: {
+            statusCode: 404,
+            type: "USER_NOT_FOUND",
+            message: "User not found."
+        },
+        USER_INACTIVE: {
+            statusCode: 403,
+            type: "USER_INACTIVE",
+            message: "This user account is inactive."
         }
     },
 
@@ -82,6 +97,16 @@ const responseMessage = {
             statusCode: 200,
             message: "User deleted successfully.",
             type: "USER_DELETED"
+        },
+        USER_PROFILE_UPDATED: {
+            statusCode: 200,
+            type: "USER_PROFILE_UPDATED",
+            message: "User profile updated successfully."
+        },
+        USER_FETCHED: {
+            statusCode: 200,
+            type: "USER_FETCHED",
+            message: "User fetched successfully."
         }
     }
 };
