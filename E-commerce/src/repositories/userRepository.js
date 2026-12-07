@@ -28,7 +28,7 @@ async function createBulkUsers(users) {
 }
 
 async function findUserById(userId) {
-    return User.findById(userId);
+    return await User.findById(userId).select("-password");
 }
 
 async function updateUser(userId, payload) {

@@ -1,6 +1,7 @@
 import userRepository from "../repositories/userRepository.js";
 import helpers from "../utils/helpers.js";
 import commonService from "./commonServices.js";
+import responseMessage from "../utils/responseMessage.js";
 
 
 // Get All Users service
@@ -137,7 +138,7 @@ async function updateProfile(userId, updateData) {
     }
 
     if (updateData.email) {
-        const existingUser = await userRepository.findUserByEmail(
+        const existingUser = await userRepository.userExists(
             updateData.email
         );
 

@@ -49,7 +49,12 @@ const responseMessage = {
             statusCode: 403,
             type: "USER_INACTIVE",
             message: "This user account is inactive."
-        }
+        },
+        INVALID_INPUT: {
+            statusCode: 400,
+            type: "INVALID_INPUT",
+            message: "Invalid input. Please check the provided data."
+        },
     },
 
     Success: {
