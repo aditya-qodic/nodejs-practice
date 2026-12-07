@@ -80,10 +80,65 @@ async function deleteUser(req, res, next) {
     }
 }
 
+async function updateProfile(req, res, next) {
+    try {
+        const userId = req.auth.userId;
+
+        const updatedUser = await userService.updateProfile(
+            userId,
+            req.body
+        );
+
+        return responseHandler.sendSuccess(
+            res,
+            responseMessage.Success.USER_PROFILE_UPDATED,
+            updatedUser
+        );
+
+    } catch (error) {
+        next(error);
+    }
+}
+
+async function getUserById(req, res, next) {
+    try {
+        const userId = req.params.userId;
+
+        const user = await userService.getUserById(userId);
+
+        return responseHandler.sendSuccess(
+            res,
+            responseMessage.Success.USER_FETCHED,
+            user
+        );
+
+    } catch (error) {
+        next(error);
+    }
+}
+
+async function searchUsers(req, res, next) {
+    try {
+        const users = await userService.searchUsers(req.validatedQuery);
+
+        return responseHandler.sendSuccess(
+            res,
+            responseMessage.Success.USERS_FETCHED,
+            users
+        );
+
+    } catch (error) {
+        next(error);
+    }
+}
+
 export default {
     getAllUsers,
     addUser,
     addBulkUsers,
     updateUser,
-    deleteUser
+    deleteUser,
+    updateProfile,
+    getUserById,
+    searchUsers
 };

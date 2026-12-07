@@ -28,7 +28,7 @@ async function createBulkUsers(users) {
 }
 
 async function findUserById(userId) {
-    return User.findById(userId);
+    return await User.findById(userId).select("-password");
 }
 
 async function updateUser(userId, payload) {
@@ -53,6 +53,46 @@ async function deleteUser(userId) {
     );
 }
 
+async function updateUserById(userId, updateData) {
+    return await User.findByIdAndUpdate(
+        userId,
+        { $set: updateData },
+        {
+            new: true,
+            runValidators: true
+        }
+    ).select("-password");
+}
+
+
+async function searchUsers(searchData) {
+
+    const query = {};
+
+    if (searchData.search) {
+        query.$or = [
+            { fullName: { $regex: searchData.search, $options: "i" } },
+            { email: { $regex: searchData.search, $options: "i" } }
+        ];
+    }
+
+    if (searchData.email) {
+        query.email = {
+            $regex: searchData.email,
+            $options: "i"
+        };
+    }
+
+    if (searchData.fullName) {
+        query.fullName = {
+            $regex: searchData.fullName,
+            $options: "i"
+        };
+    }
+
+    return await User.find(query).select("-password");
+}
+
 export default {
     userExists,
     createUser,
@@ -61,5 +101,7 @@ export default {
     createBulkUsers,
     findUserById,
     updateUser,
-    deleteUser
+    deleteUser,
+    updateUserById,
+    searchUsers
 };

@@ -1,6 +1,7 @@
 import userRepository from "../repositories/userRepository.js";
 import helpers from "../utils/helpers.js";
 import commonService from "./commonServices.js";
+import responseMessage from "../utils/responseMessage.js";
 
 
 // Get All Users service
@@ -128,10 +129,61 @@ async function deleteUserService(userId) {
     return userObject;
 }
 
+async function updateProfile(userId, updateData) {
+
+    const user = await userRepository.findUserById(userId);
+
+    if (!user) {
+        throw createError(responseMessage.Error.USER_NOT_FOUND);
+    }
+
+    if (updateData.email) {
+        const existingUser = await userRepository.userExists(
+            updateData.email
+        );
+
+        if (existingUser && existingUser._id.toString() !== userId.toString()) {
+            throw createError(responseMessage.Error.USER_EMAIL_EXIST);
+        }
+    }
+
+    const updatedUser = await userRepository.updateUserById(
+        userId,
+        updateData
+    );
+
+    return updatedUser;
+}
+
+async function getUserById(userId) {
+
+    const user = await userRepository.findUserById(userId);
+
+    if (!user) {
+        throw createError(responseMessage.Error.USER_NOT_FOUND);
+    }
+
+    if (!user.isActive) {
+        throw createError(responseMessage.Error.USER_INACTIVE);
+    }
+
+    return user;
+}
+
+async function searchUsers(searchData) {
+
+    const users = await userRepository.searchUsers(searchData);
+
+    return users;
+}
+
 export default {
     getAllUsersService,
     addUserService,
     addBulkUsersService,
     updateUserService,
-    deleteUserService
+    deleteUserService,
+    updateProfile,
+    getUserById,
+    searchUsers
 };

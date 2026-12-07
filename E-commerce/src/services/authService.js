@@ -124,7 +124,6 @@ async function refreshTokenService(payload) {
 
     let refreshToken;
 
-    // Decrypt refresh token received from client
     try {
         refreshToken = decrypt(payload.refreshToken);
     } catch (error) {
@@ -133,14 +132,12 @@ async function refreshTokenService(payload) {
 
     let decoded;
 
-    // Verify refresh token
     try {
         decoded = jwt.verifyRefreshToken(refreshToken);
     } catch (error) {
         throw helpers.createError(responseMessage.Error.INVALID_REFRESH_TOKEN);
     }
 
-    // Find session
     const session = await sessionRepository.findSessionById(decoded.sessionId);
 
     if (
@@ -152,7 +149,6 @@ async function refreshTokenService(payload) {
         throw helpers.createError(responseMessage.Error.INVALID_REFRESH_TOKEN);
     }
 
-    // Find stored refresh token
     const storedToken = await sessionRepository.findTokenBySessionId(decoded.sessionId);
 
     if (
@@ -163,9 +159,9 @@ async function refreshTokenService(payload) {
         throw helpers.createError(responseMessage.Error.INVALID_REFRESH_TOKEN);
     }
 
-    // Generate only a new access token
     const user = {
-        _id: decoded.userId
+        _id: decoded.userId,
+        role: decoded.role
     };
 
     const accessToken = jwt.generateAccessToken(user, decoded.sessionId);

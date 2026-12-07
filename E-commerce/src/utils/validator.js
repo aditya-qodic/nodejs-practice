@@ -7,25 +7,31 @@ import responseMessage from "./responseMessage.js";
 Reusable Validate Function
 */
 
-function validate(schema, source = "body") {
+function validate(schema, property = "body") {
     return (req, res, next) => {
-        const { error, value } = schema.validate(req[source], {
+        const { error, value } = schema.validate(req[property], {
             abortEarly: false,
             stripUnknown: true
         });
 
         if (error) {
-            const validationError = new Error(
-                error.details.map(detail => detail.message).join(", ")
+            const validationError = helpers.createError(
+                responseMessage.Error.INVALID_INPUT
             );
 
-            validationError.statusCode = 400;
-            validationError.type = "VALIDATION_ERROR";
+            validationError.details = error.details.map(
+                (item) => item.message
+            );
 
             return next(validationError);
         }
 
-        req[source] = value;
+        if (property === "query") {
+            req.validatedQuery = value;
+        } else {
+            req[property] = value;
+        }
+
         next();
     };
 }
@@ -99,7 +105,7 @@ const addBulkUsersSchema = Joi.object({
         .min(1)
         .required()
 });
-
+// Update the user through admin 
 const updateUserSchema = Joi.object({
     fullName: Joi.string().trim(),
     email: Joi.string().trim().lowercase().email(),
@@ -113,6 +119,22 @@ const userIdSchema = Joi.object({
     userId: Joi.string().hex().length(24).required()
 });
 
+
+// Update Profile Schema
+const updateProfileSchema = Joi.object({
+    fullName: Joi.string().trim(),
+    email: Joi.string().trim().lowercase().email(),
+    phone: Joi.string().trim()
+}).min(1).required();
+
+
+// Search schema
+const searchUsersSchema = Joi.object({
+    search: Joi.string().trim().min(1),
+    email: Joi.string().trim().min(1),
+    fullName: Joi.string().trim().min(1)
+}).min(1);
+
 /*
 ###################  Create Validation Middleware  ############
 */
@@ -125,6 +147,8 @@ const validateAddUser = validate(addUserSchema);
 const validateAddBulkUsers = validate(addBulkUsersSchema);
 const validateUpdateUser = validate(updateUserSchema);
 const validateUserId = validate(userIdSchema, "params");
+const validateUpdateProfile = validate(updateProfileSchema);
+const validateSearchUsers = validate(searchUsersSchema, "query");
 
 
 export default {
@@ -134,5 +158,7 @@ export default {
     validateAddUser,
     validateAddBulkUsers,
     validateUpdateUser,
-    validateUserId
+    validateUserId,
+    validateUpdateProfile,
+    validateSearchUsers
 };

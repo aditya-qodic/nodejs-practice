@@ -19,7 +19,8 @@ function generateRefreshToken(user, sessionId) {
     return jwt.sign(
         {
             userId: user._id,
-            sessionId: sessionId
+            sessionId: sessionId,
+            role: user.role
         },
         config.jwt_refresh_secret,
         {
